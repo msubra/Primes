@@ -156,21 +156,55 @@ danielspaangberg_5760of30030_epar;19314;5.001127;4;algorithm=wheel,faithful=yes,
 
 ### msubra_8of30_extend — alternating runs from Docker image
 
-Medians of three alternating rounds run from the Docker image on an Intel Core Ultra 9 285H.
+Medians of three rounds run from the Docker image. All entries compiled inside the image with the same flags as the Docker build.
+
+---
+
+#### macOS — Intel i9-9980HK @ 2.40 GHz, Coffee Lake, AVX2, 16 logical / 8 physical cores (Docker Desktop Linux VM)
+
 Multi-threaded runs use 16 threads.
 
-| Entry | Threads | Passes |
-|---|---|---|
-| `msubra_8of30_extend` | 1 | 151k |
-| `danielspaangberg_8of30` | 1 | 22.7k |
-| `danielspaangberg_8of30_owrb` | 1 | 29.3k |
-| `danielspaangberg_480of2310_owrb` | 1 | 43.7k |
-| `msubra_8of30_extend` | 16 | 754k |
-| `danielspaangberg_8of30_epar` | 16 | 240k |
-| `danielspaangberg_5760of30030_epar` | 16 | 427k |
+| Entry | Threads | Run 1 | Run 2 | Run 3 | Median |
+|---|---|---|---|---|---|
+| `msubra_8of30_extend` | 1 | 72,629 | 73,461 | 71,266 | **72,629** |
+| `danielspaangberg_8of30` | 1 | 10,318 | 10,605 | 10,617 | **10,605** |
+| `danielspaangberg_8of30_owrb` | 1 | 12,098 | 12,190 | 12,298 | **12,190** |
+| `danielspaangberg_480of2310_owrb` | 1 | 13,736 | 13,741 | 13,759 | **13,741** |
+| `danielspaangberg_5760of30030_owrb` | 1 | 16,397 | 16,406 | 16,385 | **16,397** |
+| `msubra_8of30_extend` | 16 | 458,844 | 462,392 | 428,781 | **458,844** |
+| `danielspaangberg_8of30_epar` | 16 | 86,386 | 86,558 | 80,194 | **86,386** |
+| `danielspaangberg_5760of30030_epar` | 16 | 136,785 | 136,614 | 124,434 | **136,614** |
 
-Single-threaded: msubra_8of30_extend scores ~151k passes vs 22.7k for
-danielspaangberg_8of30 (**+565%**) and 29.3k for danielspaangberg_8of30_owrb (**+415%**).
+Single-threaded: msubra_8of30_extend scores 72,629 passes vs 10,605 for
+danielspaangberg_8of30 (**+585%**) and 12,190 for danielspaangberg_8of30_owrb (**+496%**).
 
-Multi-threaded at 16 threads: msubra_8of30_extend scores ~754k passes vs 240k for
-danielspaangberg_8of30_epar (**+214%**) and 427k for danielspaangberg_5760of30030_epar (**+77%**).
+Multi-threaded at 16 threads: msubra_8of30_extend scores 458,844 passes vs 86,386 for
+danielspaangberg_8of30_epar (**+431%**) and 136,614 for danielspaangberg_5760of30030_epar (**+236%**).
+
+---
+
+#### Linux — Intel Xeon X5650 @ 2.67 GHz, Westmere, SSE4.2 only, 24 logical / 6 physical cores (Docker on bare metal)
+
+Multi-threaded runs use 24 threads.
+
+| Entry | Threads | Run 1 | Run 2 | Run 3 | Median |
+|---|---|---|---|---|---|
+| `msubra_8of30_extend` | 1 | 48,574 | 48,395 | 48,561 | **48,561** |
+| `danielspaangberg_8of30` | 1 | 8,693 | 8,702 | 8,687 | **8,693** |
+| `danielspaangberg_8of30_owrb` | 1 | 9,799 | 9,808 | 9,824 | **9,808** |
+| `danielspaangberg_480of2310_owrb` | 1 | 15,709 | 15,701 | 15,683 | **15,701** |
+| `danielspaangberg_5760of30030_owrb` | 1 | 18,367 | 18,443 | 18,384 | **18,384** |
+| `msubra_8of30_extend` | 24 | 476,440 | 476,997 | 476,887 | **476,887** |
+| `danielspaangberg_8of30_epar` | 24 | 86,501 | 86,269 | 85,968 | **86,269** |
+| `danielspaangberg_5760of30030_epar` | 24 | 218,150 | 217,088 | 216,186 | **217,088** |
+
+Single-threaded: msubra_8of30_extend scores 48,561 passes vs 8,693 for
+danielspaangberg_8of30 (**+459%**) and 9,808 for danielspaangberg_8of30_owrb (**+395%**).
+
+Multi-threaded at 24 threads: msubra_8of30_extend scores 476,887 passes vs 86,269 for
+danielspaangberg_8of30_epar (**+453%**) and 217,088 for danielspaangberg_5760of30030_epar (**+120%**).
+
+The smaller single-threaded gain on the Xeon X5650 vs the Coffee Lake is expected: Westmere (2010)
+supports only SSE4.2 (128-bit SIMD). The wide-tile OR loop processes 256 bits per cycle on AVX2
+vs 128 bits on SSE4.2, roughly halving the vectorization benefit. The algorithmic gain is consistent
+across both platforms.
