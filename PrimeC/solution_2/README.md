@@ -78,14 +78,14 @@ with two additional optimizations over the standard 8-of-30 approach:
    at those strides where the wide-tile scan cost exceeds scatter's L2 cost.
    The stride is a runtime value — no hardcoded prime enumeration.
 
-Compiled with Clang (uses `#pragma clang loop vectorize(enable)` via the `VECTORIZE_HINT` macro; GCC falls back to `#pragma GCC ivdep`). Command-line
+Compiled with GCC (uses `#pragma GCC ivdep` for auto-vectorization; Clang uses `#pragma clang loop vectorize(enable)` via the same `VECTORIZE_HINT` macro). Command-line
 interface, `custom_atoll`, oneshot mode, and `benchmark.sh` pattern adapted
 from PrimeCPP/solution_5.
 
 ## Run instructions
 You can use the Dockerfile - but the code (especially the parallel implementations) runs (much) slower in docker.
 
-First compile the code using the compile.sh script. Optimization parameters are at the beginning of the script. The existing Daniel Spångberg entries are compiled with gcc; the msubra variant is compiled with clang (both are installed in the Docker image).
+First compile the code using the compile.sh script. Optimization parameters are at the beginning of the script. All entries including the msubra variant are compiled with gcc.
 
 Then run the code using the run.sh script. (You can change the number of threads in the script, the default runs up to 4 threads on the parallel bit masking and the maximum number of cpus on the embarrassingly parallel implementation).
 
@@ -156,7 +156,8 @@ danielspaangberg_5760of30030_epar;19314;5.001127;4;algorithm=wheel,faithful=yes,
 
 ### msubra_8of30_extend — alternating runs from Docker image
 
-Medians of three rounds run from the Docker image. All entries compiled inside the image with the same flags as the Docker build.
+Medians of three alternating rounds (forward / reversed / forward) run from the
+Docker image. All entries compiled with gcc inside the image.
 
 ---
 
@@ -164,22 +165,22 @@ Medians of three rounds run from the Docker image. All entries compiled inside t
 
 Multi-threaded runs use 16 threads.
 
-| Entry | Threads | Run 1 | Run 2 | Run 3 | Median |
+| Entry | Threads | R1 (fwd) | R2 (rev) | R3 (fwd) | Median |
 |---|---|---|---|---|---|
-| `msubra_8of30_extend` | 1 | 72,629 | 73,461 | 71,266 | **72,629** |
-| `danielspaangberg_8of30` | 1 | 10,318 | 10,605 | 10,617 | **10,605** |
-| `danielspaangberg_8of30_owrb` | 1 | 12,098 | 12,190 | 12,298 | **12,190** |
-| `danielspaangberg_480of2310_owrb` | 1 | 13,736 | 13,741 | 13,759 | **13,741** |
-| `danielspaangberg_5760of30030_owrb` | 1 | 16,397 | 16,406 | 16,385 | **16,397** |
-| `msubra_8of30_extend` | 16 | 458,844 | 462,392 | 428,781 | **458,844** |
-| `danielspaangberg_8of30_epar` | 16 | 86,386 | 86,558 | 80,194 | **86,386** |
-| `danielspaangberg_5760of30030_epar` | 16 | 136,785 | 136,614 | 124,434 | **136,614** |
+| `msubra_8of30_extend` | 1 | 64,951 | 66,338 | 66,020 | **66,020** |
+| `danielspaangberg_8of30` | 1 | 10,642 | 9,444 | 10,500 | **10,500** |
+| `danielspaangberg_8of30_owrb` | 1 | 12,176 | 12,008 | 12,266 | **12,176** |
+| `danielspaangberg_480of2310_owrb` | 1 | 13,369 | 13,560 | 13,632 | **13,560** |
+| `danielspaangberg_5760of30030_owrb` | 1 | 16,033 | 16,063 | 16,142 | **16,063** |
+| `msubra_8of30_extend` | 16 | 403,225 | 425,756 | 396,012 | **403,225** |
+| `danielspaangberg_8of30_epar` | 16 | 85,299 | 84,200 | 83,136 | **84,200** |
+| `danielspaangberg_5760of30030_epar` | 16 | 129,042 | 131,923 | 129,443 | **129,443** |
 
-Single-threaded: msubra_8of30_extend scores 72,629 passes vs 10,605 for
-danielspaangberg_8of30 (**+585%**) and 12,190 for danielspaangberg_8of30_owrb (**+496%**).
+Single-threaded: msubra_8of30_extend scores 66,020 passes vs 10,500 for
+danielspaangberg_8of30 (**+529%**) and 12,176 for danielspaangberg_8of30_owrb (**+442%**).
 
-Multi-threaded at 16 threads: msubra_8of30_extend scores 458,844 passes vs 86,386 for
-danielspaangberg_8of30_epar (**+431%**) and 136,614 for danielspaangberg_5760of30030_epar (**+236%**).
+Multi-threaded at 16 threads: msubra_8of30_extend scores 403,225 passes vs 84,200 for
+danielspaangberg_8of30_epar (**+379%**) and 129,443 for danielspaangberg_5760of30030_epar (**+211%**).
 
 ---
 
@@ -187,22 +188,22 @@ danielspaangberg_8of30_epar (**+431%**) and 136,614 for danielspaangberg_5760of3
 
 Multi-threaded runs use 24 threads.
 
-| Entry | Threads | Run 1 | Run 2 | Run 3 | Median |
+| Entry | Threads | R1 (fwd) | R2 (rev) | R3 (fwd) | Median |
 |---|---|---|---|---|---|
-| `msubra_8of30_extend` | 1 | 48,574 | 48,395 | 48,561 | **48,561** |
-| `danielspaangberg_8of30` | 1 | 8,693 | 8,702 | 8,687 | **8,693** |
-| `danielspaangberg_8of30_owrb` | 1 | 9,799 | 9,808 | 9,824 | **9,808** |
-| `danielspaangberg_480of2310_owrb` | 1 | 15,709 | 15,701 | 15,683 | **15,701** |
-| `danielspaangberg_5760of30030_owrb` | 1 | 18,367 | 18,443 | 18,384 | **18,384** |
-| `msubra_8of30_extend` | 24 | 476,440 | 476,997 | 476,887 | **476,887** |
-| `danielspaangberg_8of30_epar` | 24 | 86,501 | 86,269 | 85,968 | **86,269** |
-| `danielspaangberg_5760of30030_epar` | 24 | 218,150 | 217,088 | 216,186 | **217,088** |
+| `msubra_8of30_extend` | 1 | 44,469 | 44,482 | 44,594 | **44,482** |
+| `danielspaangberg_8of30` | 1 | 8,667 | 8,673 | 8,698 | **8,673** |
+| `danielspaangberg_8of30_owrb` | 1 | 9,761 | 9,786 | 9,794 | **9,786** |
+| `danielspaangberg_480of2310_owrb` | 1 | 15,666 | 15,645 | 15,688 | **15,666** |
+| `danielspaangberg_5760of30030_owrb` | 1 | 18,439 | 18,450 | 18,439 | **18,439** |
+| `msubra_8of30_extend` | 24 | 457,402 | 454,436 | 474,803 | **457,402** |
+| `danielspaangberg_8of30_epar` | 24 | 83,406 | 83,095 | 85,667 | **83,406** |
+| `danielspaangberg_5760of30030_epar` | 24 | 208,616 | 207,211 | 216,152 | **208,616** |
 
-Single-threaded: msubra_8of30_extend scores 48,561 passes vs 8,693 for
-danielspaangberg_8of30 (**+459%**) and 9,808 for danielspaangberg_8of30_owrb (**+395%**).
+Single-threaded: msubra_8of30_extend scores 44,482 passes vs 8,673 for
+danielspaangberg_8of30 (**+413%**) and 9,786 for danielspaangberg_8of30_owrb (**+355%**).
 
-Multi-threaded at 24 threads: msubra_8of30_extend scores 476,887 passes vs 86,269 for
-danielspaangberg_8of30_epar (**+453%**) and 217,088 for danielspaangberg_5760of30030_epar (**+120%**).
+Multi-threaded at 24 threads: msubra_8of30_extend scores 457,402 passes vs 83,406 for
+danielspaangberg_8of30_epar (**+448%**) and 208,616 for danielspaangberg_5760of30030_epar (**+119%**).
 
 The smaller single-threaded gain on the Xeon X5650 vs the Coffee Lake is expected: Westmere (2010)
 supports only SSE4.2 (128-bit SIMD). The wide-tile OR loop processes 256 bits per cycle on AVX2

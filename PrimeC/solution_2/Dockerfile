@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
-# Get GCC and Clang
-RUN apt-get update && apt-get install -y build-essential clang lld \
+# Get GCC
+RUN apt-get update && apt-get install -y build-essential \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
