@@ -284,12 +284,12 @@ static inline bool ATTR_ALWAYS_INLINE bitarray_get(const BitArray* ba, size_t n)
 // ---------------------------------------------------------------------------
 // mark_multiples_wheel30
 //
-// For small primes (stride <= 256): builds a stride-byte tile encoding all
+// For small primes (stride <= 127): builds a stride-byte tile encoding all
 // composite classes, expands it 16x into a wide tile, then ORs across the
 // sieve in stride*16-byte blocks.  No hardcoded prime values — stride is a
 // runtime quantity, so the vectorized inner loop uses a runtime bound.
 //
-// For large primes (stride > 256): 8-deep strided scatter.
+// For large primes (stride > 127): 8-deep strided scatter.
 // ---------------------------------------------------------------------------
 static void mark_multiples_wheel30(uint8_t* PRIMEC_RESTRICT arr,
                                     size_t byteCount, uint64_t p)

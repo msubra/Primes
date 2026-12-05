@@ -9,6 +9,6 @@ for x in sieve_1of2_par sieve_8of30_par sieve_48of210_par sieve_480of2310_par si
     $CC $PAR -o $x $x.c -lm
 done
 # Compile msubra's 8-of-30 with presieve and wide-tile marking
-gcc -march=native -mtune=native -pthread -O3 -ffast-math \
+clang -march=native -mtune=native -pthread -O3 -ffast-math \
     -fno-math-errno -fno-trapping-math -std=c11 -D_GNU_SOURCE \
     sieve_8of30_msubra_extend.c -o sieve_8of30_msubra_extend -lm -lpthread
